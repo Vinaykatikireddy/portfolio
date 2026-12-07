@@ -17,16 +17,16 @@ RUN npm ci
 RUN npm run build
 
 
-# AI-WEB-VULN-SIM --------------------------------------------
-FROM node:20-alpine AS ai-web-vuln-sim-frontend-builder
+# ATTACKSIM --------------------------------------------
+FROM node:20-alpine AS attacksim-frontend-builder
 
 RUN apk add --no-cache git
 
 WORKDIR /app
 
-RUN git clone --depth 1 https://github.com/vinaykatikireddy/ai-web-vuln-sim.git ai-web-vuln-sim
+RUN git clone --depth 1 https://github.com/vinaykatikireddy/attacksim.git attacksim
 
-WORKDIR /app/ai-web-vuln-sim/frontend
+WORKDIR /app/attacksim/frontend
 
 RUN npm ci
 
@@ -75,9 +75,9 @@ COPY --from=fras-frontend-builder \
     /app/facial-recognition-attendance-system \
     /app/facial-recognition-attendance-system
 
-COPY --from=ai-web-vuln-sim-frontend-builder \
-    /app/ai-web-vuln-sim \
-    /app/ai-web-vuln-sim
+COPY --from=attacksim-frontend-builder \
+    /app/attacksim \
+    /app/attacksim
 
 # ============================================================
 # SETUP BACKENDS WITH VENVs
@@ -90,13 +90,13 @@ RUN python3 -m venv /opt/venv-fras
 RUN /opt/venv-fras/bin/pip install --no-cache-dir -r /app/facial-recognition-attendance-system/backend/requirements.txt
 
 
-# AI-WEB-VULN-SIM --------------------------------------------
+# ATTACKSIM --------------------------------------------
 
 RUN python3 -m venv /opt/venv-ai-vuln
 
 RUN /opt/venv-ai-vuln/bin/pip install --no-cache-dir --upgrade pip setuptools wheel poetry
 
-WORKDIR /app/ai-web-vuln-sim/backend
+WORKDIR /app/attacksim/backend
 
 ENV VIRTUAL_ENV=/opt/venv-ai-vuln
 ENV PATH="/opt/venv-ai-vuln/bin:$PATH"
@@ -111,7 +111,7 @@ RUN poetry install --only main --no-root --no-interaction --no-ansi
 # ============================================================
 COPY --from=fras-frontend-builder /app/facial-recognition-attendance-system/frontend/dist /var/www/fras
 
-COPY --from=ai-web-vuln-sim-frontend-builder /app/ai-web-vuln-sim/frontend/dist /var/www/ai-web-vuln-sim
+COPY --from=attacksim-frontend-builder /app/attacksim/frontend/dist /var/www/attacksim
 
 
 # ============================================================
