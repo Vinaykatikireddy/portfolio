@@ -28,7 +28,7 @@ RUN git clone --depth 1 https://github.com/vinaykatikireddy/attacksim.git attack
 
 WORKDIR /app/attacksim/frontend
 
-RUN npm ci
+RUN npm ci --legacy-peer-deps
 
 ARG VITE_AWVS_BASE_URL
 ENV VITE_AWVS_BASE_URL=${VITE_AWVS_BASE_URL}
