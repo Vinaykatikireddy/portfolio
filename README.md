@@ -1,11 +1,11 @@
 ---
-title: Nginx Router
-emoji: 🌀
+title: Vinay's Portfolio
+emoji: ✨
 colorFrom: indigo
 colorTo: blue
 sdk: docker
-pinned: false
+pinned: true
 ---
 
 
-# My Portfolio
+# Welcome to My Portfolio

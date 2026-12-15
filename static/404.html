@@ -5,18 +5,322 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>404 - Page Not Found | Vinay</title>
   <meta name="description" content="The page you're looking for could not be found.">
-  <link rel="stylesheet" href="css/styles.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #ffffff;
+      --text: #17170d;
+      --text-soft: #6a6a5c;
+      --band: #fffacd;
+      --band-text: #17170d;
+      --band-soft: rgba(23, 23, 13, .62);
+      --band-texture: rgba(23, 23, 13, .05);
+      --solid-bg: #17170d;
+      --solid-fg: #ffffff;
+      --sans: "Archivo", "Helvetica Neue", Helvetica, Arial, sans-serif;
+      --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    }
+
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #000000;
+      --text: #f7f7f0;
+      --text-soft: #a3a394;
+      --band: #1d1d0c;
+      --band-text: #f7f7f0;
+      --band-soft: rgba(247, 247, 240, .62);
+      --band-texture: rgba(247, 247, 240, .05);
+      --solid-bg: #f7f7f0;
+      --solid-fg: #000000;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      overflow-x: hidden;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 1.0625rem;
+      line-height: 1.62;
+      font-weight: 400;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .has-custom-cursor,
+    .has-custom-cursor * {
+      cursor: none;
+    }
+
+    ::selection {
+      background: var(--band);
+      color: var(--band-text);
+    }
+
+    .container {
+      width: min(1180px, 90%);
+      margin: auto;
+    }
+
+    .hero-bg {
+      display: none;
+    }
+
+    #cursor-trail {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      min-height: 100svh;
+      display: flex;
+      align-items: center;
+      background: var(--band);
+      color: var(--band-text);
+      padding: 114px 0 72px;
+      overflow: hidden;
+      isolation: isolate;
+      transition: background-color .3s ease, color .3s ease;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: repeating-linear-gradient(to bottom, var(--band-texture) 0 1px, transparent 1px 4px);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: 1.12fr .88fr;
+      gap: clamp(32px, 5vw, 64px);
+      align-items: center;
+    }
+
+    .hero-content > :only-child {
+      grid-column: 1 / -1;
+      max-width: 780px;
+    }
+
+    .logo {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      height: 100%;
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 800;
+      font-stretch: 112%;
+      font-size: 1.35rem;
+      letter-spacing: -.02em;
+      line-height: 1;
+      margin-bottom: 30px;
+    }
+
+    .logo.glitch {
+      animation: glitch-base 120ms infinite;
+    }
+
+    .logo.glitch::before,
+    .logo.glitch::after {
+      content: attr(data-text);
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    .logo.glitch::before {
+      color: var(--text);
+      opacity: .55;
+      animation: glitch-before 80ms infinite linear alternate-reverse;
+    }
+
+    .logo.glitch::after {
+      color: var(--text-soft);
+      opacity: .7;
+      animation: glitch-after 90ms infinite linear alternate-reverse;
+    }
+
+    @keyframes glitch-base {
+      0%, 100% { transform: translate(0); }
+      25% { transform: translate(-1px, 1px); }
+      50% { transform: translate(1px, -1px); }
+      75% { transform: translate(-1px, -1px); }
+    }
+
+    @keyframes glitch-before {
+      0% { clip-path: inset(0 0 80% 0); transform: translate(2px, 0); }
+      100% { clip-path: inset(60% 0 10% 0); transform: translate(-3px, 0); }
+    }
+
+    @keyframes glitch-after {
+      0% { clip-path: inset(70% 0 0 0); transform: translate(-2px, 0); }
+      100% { clip-path: inset(20% 0 55% 0); transform: translate(3px, 0); }
+    }
+
+    .hero-title {
+      font-size: clamp(2.9rem, 6vw, 5.4rem);
+      line-height: .92;
+      font-weight: 800;
+      font-stretch: 112%;
+      letter-spacing: -.035em;
+      margin-bottom: 22px;
+    }
+
+    .hero-title span {
+      display: block;
+    }
+
+    .hero-description {
+      max-width: 46ch;
+      color: var(--band-soft);
+      font-size: 1.02rem;
+    }
+
+    .hero-buttons {
+      margin-top: 38px;
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 15px 27px;
+      border: 1px solid var(--band-text);
+      border-radius: 3px;
+      background: transparent;
+      font-family: var(--mono);
+      font-size: .875rem;
+      font-weight: 500;
+      letter-spacing: .01em;
+      text-decoration: none;
+      transition: transform .22s ease;
+    }
+
+    .btn::after {
+      content: "\2192";
+      position: absolute;
+      left: 100%;
+      top: 50%;
+      margin-left: 7px;
+      opacity: 0;
+      transform: translate(-7px, -50%);
+      transition: opacity .22s ease, transform .22s ease;
+      pointer-events: none;
+    }
+
+    .btn:hover {
+      transform: translateY(-3px);
+    }
+
+    .btn:hover::after {
+      opacity: 1;
+      transform: translate(0, -50%);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn-primary {
+      background: var(--solid-bg);
+      border-color: var(--solid-bg);
+      color: var(--solid-fg);
+    }
+
+    .home-icon {
+      width: 1em;
+      height: 1em;
+      fill: currentColor;
+      flex: none;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--text);
+      outline-offset: 3px;
+    }
+
+    .hero :focus-visible {
+      outline-color: var(--band-text);
+    }
+
+    @media (max-width: 768px) {
+      .hero {
+        min-height: auto;
+        padding-top: 44px;
+        padding-bottom: 60px;
+      }
+
+      .hero-content {
+        grid-template-columns: 1fr;
+        gap: 40px;
+      }
+
+      .hero-content > :only-child {
+        max-width: none;
+      }
+    }
+
+    @media (max-width: 640px) {
+      body {
+        font-size: 1rem;
+      }
+
+      .hero-buttons {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .btn {
+        width: 100%;
+      }
+
+      .btn::after {
+        display: none;
+      }
+    }
+
+    @media (max-width: 400px) {
+      .hero-title {
+        font-size: 2.6rem;
+      }
+    }
+  </style>
   <script>
     (function () {
       try {
-      var saved = localStorage.getItem('theme');
-      var hour = new Date().getHours();
-      var byTime = (hour >= 19 || hour < 7) ? 'dark' : 'light';
-      document.documentElement.setAttribute('data-theme', saved || byTime);
+        var saved = localStorage.getItem('theme');
+        var hour = new Date().getHours();
+        var byTime = (hour >= 19 || hour < 7) ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', saved || byTime);
       } catch (e) {
         document.documentElement.setAttribute('data-theme', 'light');
       }
@@ -33,11 +337,134 @@
         <h1 class="hero-title"><span>Page Not Found</span></h1>
         <p class="hero-description">Looks like you've taken a wrong turn.</p>
         <div class="hero-buttons">
-          <a href="/" class="btn btn-primary"><i class="fas fa-house" style="margin-right:10px"></i> Go to Home</a>
+          <a href="/" class="btn btn-primary">
+            <svg class="home-icon" viewBox="0 0 576 512" aria-hidden="true">
+              <path d="M575.8 255.5c0 18-15 32.1-32 32.1h-32l.7 160.2c.1 35.5-28.7 64.2-64 64.2H128.1c-35.3 0-64-28.7-64-64V287.6H32c-18 0-32-14-32-32.1 0-9 3-17 10-24L266.4 8c7-7 15-8 22-8s15 2 21 8l250.8 223.5c7 7 10 15 10 24zM352 224c0-35.3-28.7-64-64-64s-64 28.7-64 64v64c0 35.3 28.7 64 64 64s64-28.7 64-64v-64zm-32 0v64c0 17.7-14.3 32-32 32s-32-14.3-32-32v-64c0-17.7 14.3-32 32-32s32 14.3 32 32z"/>
+            </svg>
+            Go to Home
+          </a>
         </div>
       </div>
     </div>
   </section>
-  <script src="js/script.js"></script>
+  <script>
+    (function () {
+      var canvas = document.getElementById("cursor-trail");
+      var ctx = canvas.getContext("2d");
+      var w = canvas.width = window.innerWidth;
+      var h = canvas.height = window.innerHeight;
+      var isMobile = window.innerWidth <= 768 || window.matchMedia("(pointer: coarse)").matches;
+      var visible = false;
+      var mouse = { x: w / 2, y: h / 2 };
+      var trail = [];
+      var style = getComputedStyle(document.documentElement);
+      var cursorStroke = style.getPropertyValue("--text").trim() || "#17170d";
+      var cursorBg = style.getPropertyValue("--bg").trim() || "#ffffff";
+
+      function syncCursorColors() {
+        var current = getComputedStyle(document.documentElement);
+        cursorStroke = current.getPropertyValue("--text").trim() || cursorStroke;
+        cursorBg = current.getPropertyValue("--bg").trim() || cursorBg;
+      }
+
+      for (var i = 0; i < 40; i++) trail.push({ x: mouse.x, y: mouse.y });
+
+      function updateMobileState() {
+        isMobile = window.innerWidth <= 768 || window.matchMedia("(pointer: coarse)").matches;
+        canvas.style.display = isMobile ? "none" : "block";
+        document.documentElement.classList.toggle("has-custom-cursor", !isMobile);
+        if (isMobile) {
+          visible = false;
+          ctx.clearRect(0, 0, w, h);
+        }
+      }
+
+      updateMobileState();
+      window.addEventListener("resize", function () {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+        updateMobileState();
+      });
+
+      window.addEventListener("mousemove", function (event) {
+        if (isMobile) return;
+        mouse.x = event.clientX;
+        mouse.y = event.clientY;
+        visible = true;
+      });
+
+      document.documentElement.addEventListener("mouseleave", function () {
+        visible = false;
+        ctx.clearRect(0, 0, w, h);
+      });
+
+      function animate() {
+        ctx.clearRect(0, 0, w, h);
+        if (!visible || isMobile) {
+          requestAnimationFrame(animate);
+          return;
+        }
+
+        syncCursorColors();
+        trail[0].x += (mouse.x - trail[0].x) * .35;
+        trail[0].y += (mouse.y - trail[0].y) * .35;
+        for (var j = 1; j < trail.length; j++) {
+          trail[j].x += (trail[j - 1].x - trail[j].x) * .9;
+          trail[j].y += (trail[j - 1].y - trail[j].y) * .9;
+        }
+
+        ctx.globalCompositeOperation = "source-over";
+        trail.forEach(function (point, index) {
+          var t = 1 - index / trail.length;
+          var radius = 9 * t;
+          if (radius < .4) return;
+          ctx.globalAlpha = .1 + .72 * t;
+          ctx.beginPath();
+          ctx.arc(point.x, point.y, radius, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        ctx.globalAlpha = 1;
+        var head = trail[0];
+        ctx.beginPath();
+        ctx.strokeStyle = cursorBg;
+        ctx.lineWidth = 2.5;
+        ctx.arc(head.x, head.y, 9, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.fillStyle = cursorStroke;
+        ctx.arc(head.x, head.y, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        requestAnimationFrame(animate);
+      }
+
+      animate();
+    })();
+
+    (function () {
+      var logo = document.getElementById("logoText");
+      if (!logo) return;
+
+      var names = [logo.innerText, '$ <span id="terminalCursor">_</span>'];
+      var index = 0;
+      var delay = 3000;
+
+      function switchLogo() {
+        logo.classList.add("glitch");
+        setTimeout(function () {
+          index = (index + 1) % names.length;
+          logo.innerHTML = names[index];
+          logo.setAttribute("data-text", names[index].replace(/<[^>]*>/g, "").trim() || " ");
+          logo.classList.remove("glitch");
+        }, 300);
+      }
+
+      (function loop() {
+        switchLogo();
+        delay = delay === 3000 ? 5000 : 3000;
+        setTimeout(loop, delay);
+      })();
+    })();
+  </script>
 </body>
 </html>
