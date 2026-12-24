@@ -65,13 +65,6 @@ html[data-theme="dark"] {
     box-sizing: border-box;
 }
 
-/* only hide the native cursor while the custom one is actually drawn
-   (script.js adds .has-custom-cursor on wide, fine-pointer screens) */
-.has-custom-cursor,
-.has-custom-cursor * {
-    cursor: none
-}
-
 html {
     overflow-x: hidden;
     scroll-behavior: smooth;
@@ -135,6 +128,24 @@ img {
 
 .section {
     padding: clamp(76px, 9vw, 118px) 0
+}
+
+.skip-link {
+    position: fixed;
+    top: 8px;
+    left: 8px;
+    z-index: 1100;
+    padding: 10px 14px;
+    background: var(--solid-bg);
+    color: var(--solid-fg);
+    font-family: var(--mono);
+    text-decoration: none;
+    transform: translateY(-150%);
+    transition: transform .2s ease
+}
+
+.skip-link:focus {
+    transform: translateY(0)
 }
 
 /* ---------- reveal (content stays visible without js) ---------- */
@@ -427,13 +438,6 @@ img {
     margin-bottom: 22px
 }
 
-.hero-subtitle::after {
-    content: "\2588";
-    margin-left: 4px;
-    font-size: .92em;
-    animation: caret 1.05s step-end infinite
-}
-
 .hero-description {
     max-width: 46ch;
     color: var(--band-soft);
@@ -534,8 +538,10 @@ img {
 /* ---------- skills (capability table) ---------- */
 
 .group-label {
+    display: block;
     font-family: var(--mono);
     font-size: .78rem;
+    font-weight: 500;
     letter-spacing: .05em;
     background: var(--band);
     color: var(--band-text);
@@ -564,7 +570,7 @@ img {
     transition: padding-left .28s cubic-bezier(.2, .7, .2, 1)
 }
 
-.skill-card:nth-child(3n) {
+.skill-card:nth-child(4n) {
     border-right: none
 }
 
@@ -640,10 +646,37 @@ img {
     margin-bottom: 10px
 }
 
+.proj-body .project-kicker {
+    margin-bottom: 8px;
+    color: var(--text-soft);
+    font-family: var(--mono);
+    font-size: .72rem;
+    letter-spacing: .06em;
+    text-transform: uppercase
+}
+
 .proj-body p {
     color: var(--text-soft);
     max-width: 62ch;
     font-size: 1rem
+}
+
+.project-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 18px;
+    list-style: none
+}
+
+.project-tags li {
+    padding: 4px 9px;
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    color: var(--text-soft);
+    font-family: var(--mono);
+    font-size: .7rem;
+    line-height: 1.5
 }
 
 .link-container {
@@ -689,7 +722,7 @@ img {
 
 .timeline-wrapper {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr))
+    grid-template-columns: repeat(3, minmax(0, 1fr))
 }
 
 .timeline-card {
@@ -747,6 +780,12 @@ img {
 
 .contact .sec-head {
     border-top-color: var(--band-text)
+}
+
+.contact-intro {
+    max-width: 60ch;
+    margin: -18px 0 30px;
+    color: var(--band-soft)
 }
 
 .contact-content {
@@ -850,96 +889,6 @@ img {
     transform: translateY(-4px)
 }
 
-/* ---------- logo glitch ---------- */
-
-.logo.glitch {
-    animation: glitch-base 120ms infinite
-}
-
-.logo.glitch::before,
-.logo.glitch::after {
-    content: attr(data-text);
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    white-space: nowrap
-}
-
-.logo.glitch::before {
-    color: var(--text);
-    opacity: .55;
-    animation: glitch-before 80ms infinite linear alternate-reverse
-}
-
-.logo.glitch::after {
-    color: var(--text-soft);
-    opacity: .7;
-    animation: glitch-after 90ms infinite linear alternate-reverse
-}
-
-#terminalCursor {
-    animation: caret 1s step-end infinite
-}
-
-@keyframes caret {
-    50% {
-        opacity: 0
-    }
-}
-
-@keyframes glitch-base {
-    0% { transform: translate(0) }
-    20% { transform: translate(-2px, 2px) }
-    40% { transform: translate(2px, -2px) }
-    60% { transform: translate(-3px, 1px) }
-    80% { transform: translate(3px, -1px) }
-    100% { transform: translate(0) }
-}
-
-@keyframes glitch-before {
-    0% { clip-path: inset(0 0 0 0); transform: translate(-6px, -2px) skewX(10deg) }
-    20% { clip-path: inset(10% 0 60% 0); transform: translate(5px, 2px) skewX(-15deg) }
-    40% { clip-path: inset(50% 0 15% 0); transform: translate(-8px, -3px) skewX(20deg) }
-    60% { clip-path: inset(20% 0 30% 0); transform: translate(6px, 3px) skewX(-20deg) }
-    80% { clip-path: inset(70% 0 5% 0); transform: translate(-5px, -2px) skewX(12deg) }
-    100% { clip-path: inset(0 0 0 0); transform: translate(8px, 0) skewX(-10deg) }
-}
-
-@keyframes glitch-after {
-    0% { clip-path: inset(0 0 0 0); transform: translate(6px, 2px) skewX(-10deg) }
-    20% { clip-path: inset(60% 0 10% 0); transform: translate(-5px, -3px) skewX(15deg) }
-    40% { clip-path: inset(15% 0 50% 0); transform: translate(8px, 2px) skewX(-20deg) }
-    60% { clip-path: inset(30% 0 20% 0); transform: translate(-6px, -2px) skewX(20deg) }
-    80% { clip-path: inset(5% 0 70% 0); transform: translate(5px, 3px) skewX(-12deg) }
-    100% { clip-path: inset(0 0 0 0); transform: translate(-8px, 0) skewX(10deg) }
-}
-
-.logo-toast {
-    position: fixed;
-    top: calc(var(--bar) + 10px);
-    left: max(5%, calc(50% - 590px));
-    z-index: 999;
-    padding: 9px 13px;
-    border: 1px solid var(--line);
-    border-left: 2px solid var(--text);
-    border-radius: 3px;
-    background: var(--bg);
-    color: var(--text);
-    font-family: var(--mono);
-    font-size: .78rem;
-    letter-spacing: .03em;
-    line-height: 1.4;
-    opacity: 0;
-    pointer-events: none;
-    transform: translateY(-4px);
-    transition: opacity .25s cubic-bezier(.2, .7, .2, 1), transform .25s cubic-bezier(.2, .7, .2, 1)
-}
-
-.logo-toast.show {
-    opacity: 1;
-    transform: none
-}
-
 /* ---------- responsive ---------- */
 
 @media (max-width: 1040px) {
@@ -947,11 +896,11 @@ img {
         grid-template-columns: repeat(3, minmax(0, 1fr))
     }
 
-    .skill-card:nth-child(3n) {
+    .skill-card:nth-child(4n) {
         border-right: 1px solid var(--line-soft)
     }
 
-    .skill-card:nth-child(2n) {
+    .skill-card:nth-child(3n) {
         border-right: none
     }
 
@@ -974,13 +923,16 @@ img {
         border-radius: 6px;
         box-shadow: 0 12px 30px var(--glow);
         padding: 8px 0;
-        transition: right .35s cubic-bezier(.2, .7, .2, 1);
+        transition: right .35s cubic-bezier(.2, .7, .2, 1), visibility 0s linear .35s;
+        visibility: hidden;
         z-index: 999;
         margin-left: auto
     }
 
     .nav-menu.active {
-        right: 0
+        right: 0;
+        visibility: visible;
+        transition-delay: 0s
     }
 
     .nav-menu li a {

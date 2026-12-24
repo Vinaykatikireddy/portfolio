@@ -17,21 +17,21 @@ RUN npm ci
 RUN npm run build
 
 
-# ATTACKSIM --------------------------------------------
-FROM node:20-alpine AS attacksim-frontend-builder
+# WEBPROBE --------------------------------------------
+FROM node:20-alpine AS webprobe-frontend-builder
 
 RUN apk add --no-cache git
 
 WORKDIR /app
 
-RUN git clone --depth 1 https://github.com/vinaykatikireddy/attacksim.git attacksim
+RUN git clone --depth 1 https://github.com/vinaykatikireddy/webprobe.git webprobe
 
-WORKDIR /app/attacksim/frontend
+WORKDIR /app/webprobe/frontend
 
 RUN npm ci
 
-ARG VITE_AWVS_BASE_URL
-ENV VITE_AWVS_BASE_URL=${VITE_AWVS_BASE_URL}
+ARG VITE_WP_BASE_URL
+ENV VITE_WP_BASE_URL=${VITE_WP_BASE_URL}
 
 RUN npm run build
 
@@ -65,7 +65,16 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     shared-mime-info \
     libgdk-pixbuf-xlib-2.0-0 \
     libpangocairo-1.0-0 \
+    default-jre-headless \
+    ca-certificates \
     && rm -rf /var/lib/apt/lists/*
+
+# Install OWASP ZAP (headless daemon)
+ARG ZAP_VERSION=2.17.1
+RUN mkdir -p /opt/zap \
+    && curl -fsSL "https://github.com/zaproxy/zaproxy/releases/download/v${ZAP_VERSION}/ZAP_${ZAP_VERSION}_Linux.tar.gz" -o /tmp/zap.tar.gz \
+    && tar -xzf /tmp/zap.tar.gz -C /opt/zap --strip-components=1 \
+    && rm -f /tmp/zap.tar.gz
 
 # ============================================================
 # COPY APPLICATION SOURCE CODE
@@ -75,9 +84,9 @@ COPY --from=fras-frontend-builder \
     /app/facial-recognition-attendance-system \
     /app/facial-recognition-attendance-system
 
-COPY --from=attacksim-frontend-builder \
-    /app/attacksim \
-    /app/attacksim
+COPY --from=webprobe-frontend-builder \
+    /app/webprobe \
+    /app/webprobe
 
 # ============================================================
 # SETUP BACKENDS WITH VENVs
@@ -90,20 +99,20 @@ RUN python3 -m venv /opt/venv-fras
 RUN /opt/venv-fras/bin/pip install --no-cache-dir -r /app/facial-recognition-attendance-system/backend/requirements.txt
 
 
-# ATTACKSIM --------------------------------------------
+# WEBPROBE --------------------------------------------
 
-RUN python3 -m venv /opt/venv-ai-vuln
+RUN python3 -m venv /opt/venv-webprobe
 
-RUN /opt/venv-ai-vuln/bin/pip install --no-cache-dir --upgrade pip setuptools wheel poetry
+RUN /opt/venv-webprobe/bin/pip install --no-cache-dir --upgrade pip setuptools wheel poetry
 
-WORKDIR /app/attacksim/backend
+WORKDIR /app/webprobe/backend
 
-ENV VIRTUAL_ENV=/opt/venv-ai-vuln
-ENV PATH="/opt/venv-ai-vuln/bin:$PATH"
+ENV VIRTUAL_ENV=/opt/venv-webprobe
+ENV PATH="/opt/venv-webprobe/bin:$PATH"
 
 ENV POETRY_VIRTUALENVS_CREATE=false
 
-RUN /opt/venv-ai-vuln/bin/python -m pip install --upgrade pip setuptools wheel attrs
+RUN /opt/venv-webprobe/bin/python -m pip install --upgrade pip setuptools wheel attrs
 RUN poetry install --only main --no-root --no-interaction --no-ansi
 
 # ============================================================
@@ -111,7 +120,7 @@ RUN poetry install --only main --no-root --no-interaction --no-ansi
 # ============================================================
 COPY --from=fras-frontend-builder /app/facial-recognition-attendance-system/frontend/dist /var/www/fras
 
-COPY --from=attacksim-frontend-builder /app/attacksim/frontend/dist /var/www/attacksim
+COPY --from=webprobe-frontend-builder /app/webprobe/frontend/dist /var/www/webprobe
 
 
 # ============================================================
@@ -127,9 +136,6 @@ COPY static /app/static
 
 # ID Card
 RUN git clone --depth 1 https://github.com/vinaykatikireddy/college-id-card-generator /app/static/id-card
-
-# Bus Route Map
-RUN git clone --depth 1 https://github.com/vinaykatikireddy/bus-route-map /app/static/brm
 
 # ============================================================
 # PORTS

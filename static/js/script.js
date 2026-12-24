@@ -13,7 +13,10 @@ if (menuBtn && navMenu) {
     link.addEventListener("click", () => setMenuState(false));
   });
   document.addEventListener("keydown", e => {
-    if (e.key === "Escape") setMenuState(false);
+    if (e.key === "Escape" && navMenu.classList.contains("active")) {
+      setMenuState(false);
+      menuBtn.focus();
+    }
   });
 }
 
@@ -37,6 +40,7 @@ function syncCursorColors() {
 }
 
 const themeToggle = document.getElementById("themeToggle");
+const themeColor = document.querySelector('meta[name="theme-color"]');
 function applyTheme(theme, persist) {
   document.documentElement.setAttribute("data-theme", theme);
   if (persist) {
@@ -48,6 +52,7 @@ function applyTheme(theme, persist) {
     icon.classList.toggle("fa-sun", theme === "dark");
     themeToggle.setAttribute("aria-label", theme === "dark" ? "Switch to light mode" : "Switch to dark mode");
   }
+  if (themeColor) themeColor.setAttribute("content", theme === "dark" ? "#000000" : "#fffacd");
   syncCursorColors();
 }
 applyTheme(document.documentElement.getAttribute("data-theme") || "light", false);
@@ -103,150 +108,122 @@ if ("IntersectionObserver" in window) {
   revealTargets.forEach(el => el.classList.add("show"));
 }
 
-const heroSubtitle = document.querySelector(".hero-subtitle");
-if (heroSubtitle) {
-  const titles = ["Cybersecurity Researcher", "Linux Enthusiast", "Software Developer", "Problem Solver"];
-  let titleIndex = 0, charIndex = 0, deleting = false;
-  function typeEffect() {
-    const currentTitle = titles[titleIndex];
-    if (!deleting) {
-      heroSubtitle.textContent = currentTitle.substring(0, charIndex + 1);
-      charIndex++;
-      if (charIndex === currentTitle.length) { deleting = true; setTimeout(typeEffect, 1500); return; }
-    } else {
-      heroSubtitle.textContent = currentTitle.substring(0, charIndex - 1);
-      charIndex--;
-      if (charIndex === 0) { deleting = false; titleIndex = (titleIndex + 1) % titles.length; }
-    }
-    setTimeout(typeEffect, deleting ? 40 : 80);
-  }
-  typeEffect();
-}
-
 document.querySelectorAll('a[href^="#"]').forEach(anchor => {
   anchor.addEventListener("click", function (e) {
+    if (this.classList.contains("skip-link")) return;
     const target = document.querySelector(this.getAttribute("href"));
     if (!target) return;
     e.preventDefault();
-    window.scrollTo({ top: target.offsetTop - 80, behavior: "smooth" });
+    const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+    window.scrollTo({ top: target.offsetTop - 80, behavior });
   });
 });
 
 const canvas = document.getElementById("cursor-trail");
-const ctx = canvas.getContext("2d");
-let w = canvas.width = window.innerWidth;
-let h = canvas.height = window.innerHeight;
-const MOBILE_BREAKPOINT = 768;
-let isMobile = window.innerWidth <= MOBILE_BREAKPOINT;
-let isCursorVisible = false;
-const mouse = { x: w / 2, y: h / 2 };
-const trail = [];
-const trailLength = 40;
+if (canvas) {
+  const ctx = canvas.getContext("2d");
+  if (ctx) {
+    let w = canvas.width = window.innerWidth;
+    let h = canvas.height = window.innerHeight;
+    const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const coarsePointerQuery = window.matchMedia("(pointer: coarse)");
+    const MOBILE_BREAKPOINT = 768;
+    let isMobile = window.innerWidth <= MOBILE_BREAKPOINT || coarsePointerQuery.matches || motionPreference.matches;
+    let isCursorVisible = false;
+    let animationFrame = 0;
+    const mouse = { x: w / 2, y: h / 2 };
+    const trail = [];
+    const trailLength = 40;
 
-function resetTrail(x, y) {
-  trail.length = 0;
-  for (let i = 0; i < trailLength; i++) trail.push({ x, y });
-}
-resetTrail(mouse.x, mouse.y);
+    function resetTrail(x, y) {
+      trail.length = 0;
+      for (let i = 0; i < trailLength; i++) trail.push({ x, y });
+    }
+    resetTrail(mouse.x, mouse.y);
 
-function updateMobileState() {
-  isMobile = window.innerWidth <= MOBILE_BREAKPOINT || window.matchMedia("(pointer: coarse)").matches;
-  canvas.style.display = isMobile ? "none" : "block";
-  document.documentElement.classList.toggle("has-custom-cursor", !isMobile);
-  if (isMobile) { isCursorVisible = false; ctx.clearRect(0, 0, w, h); }
-}
-updateMobileState();
+    function updateMobileState() {
+      isMobile = window.innerWidth <= MOBILE_BREAKPOINT || coarsePointerQuery.matches || motionPreference.matches;
+      canvas.style.display = isMobile ? "none" : "block";
+      if (isMobile) {
+        isCursorVisible = false;
+        if (animationFrame) cancelAnimationFrame(animationFrame);
+        animationFrame = 0;
+        ctx.clearRect(0, 0, w, h);
+      }
+    }
 
-const coarsePointerQuery = window.matchMedia("(pointer: coarse)");
-if (coarsePointerQuery.addEventListener) {
-  coarsePointerQuery.addEventListener("change", updateMobileState);
-}
+    function scheduleAnimation() {
+      if (!isMobile && isCursorVisible && !animationFrame) {
+        animationFrame = requestAnimationFrame(animate);
+      }
+    }
 
-window.addEventListener("resize", () => {
-  w = canvas.width = window.innerWidth;
-  h = canvas.height = window.innerHeight;
-  updateMobileState();
-});
+    function animate() {
+      animationFrame = 0;
+      if (!isCursorVisible || isMobile) return;
+      ctx.clearRect(0, 0, w, h);
+      trail[0].x += (mouse.x - trail[0].x) * 0.35;
+      trail[0].y += (mouse.y - trail[0].y) * 0.35;
+      let isMoving = Math.abs(mouse.x - trail[0].x) > 0.1 || Math.abs(mouse.y - trail[0].y) > 0.1;
+      for (let i = 1; i < trail.length; i++) {
+        const dx = trail[i - 1].x - trail[i].x;
+        const dy = trail[i - 1].y - trail[i].y;
+        trail[i].x += dx * 0.9;
+        trail[i].y += dy * 0.9;
+        if (Math.abs(dx) > 0.1 || Math.abs(dy) > 0.1) isMoving = true;
+      }
+      ctx.globalCompositeOperation = "source-over";
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = cursorStroke;
+      trail.forEach((point, i) => {
+        const t = 1 - i / trail.length;
+        const radius = 9 * t;
+        if (radius < 0.4) return;
+        ctx.globalAlpha = 0.1 + 0.72 * t;
+        ctx.beginPath();
+        ctx.arc(point.x, point.y, radius, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+      const head = trail[0];
+      ctx.beginPath();
+      ctx.strokeStyle = cursorBg;
+      ctx.lineWidth = 2.5;
+      ctx.arc(head.x, head.y, 9, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.fillStyle = cursorStroke;
+      ctx.arc(head.x, head.y, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+      if (isMoving) scheduleAnimation();
+    }
 
-window.addEventListener("mousemove", e => {
-  if (isMobile) return;
-  mouse.x = e.clientX;
-  mouse.y = e.clientY;
-  if (!isCursorVisible) { resetTrail(mouse.x, mouse.y); isCursorVisible = true; }
-});
-
-document.documentElement.addEventListener("mouseleave", () => {
-  isCursorVisible = false;
-  trail.length = 0;
-  ctx.clearRect(0, 0, w, h);
-});
-
-function animate() {
-  ctx.clearRect(0, 0, w, h);
-  if (!isCursorVisible || isMobile || trail.length === 0) { requestAnimationFrame(animate); return; }
-  trail[0].x += (mouse.x - trail[0].x) * 0.35;
-  trail[0].y += (mouse.y - trail[0].y) * 0.35;
-  for (let i = 1; i < trail.length; i++) {
-    trail[i].x += (trail[i - 1].x - trail[i].x) * 0.9;
-    trail[i].y += (trail[i - 1].y - trail[i].y) * 0.9;
+    updateMobileState();
+    window.addEventListener("resize", () => {
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+      updateMobileState();
+    });
+    window.addEventListener("mousemove", e => {
+      if (isMobile) return;
+      mouse.x = e.clientX;
+      mouse.y = e.clientY;
+      if (!isCursorVisible) {
+        resetTrail(mouse.x, mouse.y);
+        isCursorVisible = true;
+      }
+      scheduleAnimation();
+    });
+    document.documentElement.addEventListener("mouseleave", () => {
+      isCursorVisible = false;
+      if (animationFrame) cancelAnimationFrame(animationFrame);
+      animationFrame = 0;
+      trail.length = 0;
+      ctx.clearRect(0, 0, w, h);
+    });
+    if (coarsePointerQuery.addEventListener) coarsePointerQuery.addEventListener("change", updateMobileState);
+    if (motionPreference.addEventListener) motionPreference.addEventListener("change", updateMobileState);
   }
-  ctx.globalCompositeOperation = "source-over";
-  ctx.globalAlpha = 1;
-  trail.forEach((p, i) => {
-    const t = 1 - i / trail.length;
-    const r = 9 * t;
-    if (r < 0.4) return;
-    ctx.globalAlpha = 0.1 + 0.72 * t;
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
-    ctx.fill();
-  });
-  ctx.globalAlpha = 1;
-  const head = trail[0];
-  ctx.beginPath();
-  ctx.strokeStyle = cursorBg;
-  ctx.lineWidth = 2.5;
-  ctx.arc(head.x, head.y, 9, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.fillStyle = cursorStroke;
-  ctx.arc(head.x, head.y, 4.5, 0, Math.PI * 2);
-  ctx.fill();
-  requestAnimationFrame(animate);
-}
-animate();
-
-const logo = document.getElementById("logoText");
-if (logo) {
-  const names = [logo.innerText, '$ <span id="terminalCursor">_</span>'];
-  let index = 0;
-  function switchLogo() {
-    logo.classList.add("glitch");
-    setTimeout(() => {
-      index = (index + 1) % names.length;
-      logo.innerHTML = names[index];
-      logo.setAttribute("data-text", names[index].replace(/<[^>]*>/g, "").trim() || " ");
-      logo.classList.remove("glitch");
-    }, 300);
-  }
-  let t = 3000;
-  (function f() { switchLogo(); setTimeout(f, t = t === 3000 ? 5000 : 3000); })();
-
-  const logoToast = document.createElement("div");
-  logoToast.className = "logo-toast";
-  logoToast.setAttribute("role", "status");
-  logoToast.setAttribute("aria-live", "polite");
-  logoToast.textContent = "something is coming soon...";
-  document.body.appendChild(logoToast);
-
-  let toastTimer;
-  logo.addEventListener("click", () => {
-    logoToast.classList.remove("show");
-    void logoToast.offsetWidth;
-    logoToast.classList.add("show");
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => logoToast.classList.remove("show"), 2600);
-  });
 }
 
 const scrollTopBtn = document.getElementById("scrollTopBtn");
@@ -256,7 +233,8 @@ if (scrollTopBtn && hero) {
     scrollTopBtn.classList.toggle("visible", window.scrollY > hero.offsetHeight);
   });
   scrollTopBtn.addEventListener("click", () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+    window.scrollTo({ top: 0, behavior });
   });
 }
 
